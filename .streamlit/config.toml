@@ -6,3 +6,11 @@ enableXsrfCORS = false
 
 [browser]
 gatherUsageStats = false
+
+[theme]
+base = "dark"
+primaryColor = "#A78BFA"
+backgroundColor = "#09090D"
+secondaryBackgroundColor = "#15131A"
+textColor = "#F4F0FB"
+font = "sans serif"
