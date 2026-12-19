@@ -53,9 +53,11 @@ def load_json(name):
 
 
 st.markdown(
-    '<div class="siq-kicker">Executive command center</div>'
+    '<section class="siq-hero">'
+    '<div class="siq-kicker">Executive command center · Live analytics</div>'
     '<div class="siq-hero-title">Make supply risk visible.<br><span style="color:#79baff">Act before it becomes disruption.</span></div>'
-    '<div class="siq-hero-copy">A unified view of order performance, supplier exposure, inventory health and demand signals across the simulated network.</div>',
+    '<div class="siq-hero-copy">A unified view of order performance, supplier exposure, inventory health and demand signals across the simulated network.</div>'
+    '</section>',
     unsafe_allow_html=True,
 )
 st.caption("Portfolio demonstration · all business data and impact estimates are synthetic.")
