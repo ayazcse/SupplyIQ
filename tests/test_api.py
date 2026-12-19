@@ -65,3 +65,24 @@ def test_analyze_endpoint_404_for_unknown_entity():
 def test_analyze_endpoint_400_for_invalid_type():
     resp = client.post("/analyze", json={"entity_type": "widget", "entity_id": "x"})
     assert resp.status_code == 400
+
+
+
+def test_ask_endpoint_rejects_blank_question():
+    resp = client.post("/ask", json={"question": "   "})
+    assert resp.status_code == 422
+
+
+def test_ask_endpoint_rejects_oversized_question():
+    resp = client.post("/ask", json={"question": "x" * 2001})
+    assert resp.status_code == 422
+
+
+def test_anomalies_endpoint_rejects_unbounded_limit():
+    assert client.get("/anomalies?limit=0").status_code == 422
+    assert client.get("/anomalies?limit=501").status_code == 422
+
+
+def test_analyze_endpoint_rejects_blank_entity_id():
+    resp = client.post("/analyze", json={"entity_type": "sku", "entity_id": "   "})
+    assert resp.status_code == 422
