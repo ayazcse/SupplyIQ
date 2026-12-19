@@ -5,6 +5,8 @@ Run with: streamlit run app/Home.py
 from __future__ import annotations
 
 import json
+import os
+import subprocess
 import sys
 from pathlib import Path
 
@@ -86,6 +88,48 @@ def load_json(name):
         return []
 
 
+def ensure_demo_data() -> bool:
+    """Build ignored local artifacts on first cloud launch; never overwrite a ready dataset."""
+    if cfg.DB_PATH.is_file() and (cfg.PROCESSED_DIR / "recommendations.json").is_file():
+        return True
+    if os.getenv("AUTO_RUN_PIPELINE", "true").strip().lower() not in {"1", "true", "yes"}:
+        st.error("Dashboard data is missing. Enable AUTO_RUN_PIPELINE or run scripts/run_pipeline.py.")
+        return False
+
+    env = os.environ.copy()
+    env.update({
+        "LOKY_MAX_CPU_COUNT": "1",
+        "OMP_NUM_THREADS": "1",
+        "OPENBLAS_NUM_THREADS": "1",
+        "MKL_NUM_THREADS": "1",
+        "NUMEXPR_NUM_THREADS": "1",
+    })
+    try:
+        with st.spinner("Preparing the simulated supply-chain dataset for this app's first launch. This can take a few minutes..."):
+            result = subprocess.run(
+                [sys.executable, "scripts/run_pipeline.py", "--skip-tests"],
+                cwd=cfg.ROOT_DIR,
+                env=env,
+                capture_output=True,
+                text=True,
+                timeout=1200,
+                check=False,
+            )
+    except subprocess.TimeoutExpired:
+        st.error("The first-run data pipeline exceeded its 20-minute limit. Check the hosting resources and pipeline logs.")
+        return False
+    except OSError as exc:
+        st.error(f"Could not start the first-run data pipeline: {exc}")
+        return False
+
+    if result.returncode != 0:
+        st.error("The first-run data pipeline failed. The dashboard has not loaded partial or stale results.")
+        details = (result.stderr or result.stdout or "No pipeline output captured.")[-6000:]
+        st.code(details)
+        return False
+    return cfg.DB_PATH.is_file() and (cfg.PROCESSED_DIR / "recommendations.json").is_file()
+
+
 def safe_pct(value):
     return "—" if pd.isna(value) else f"{float(value):.1%}"
 
@@ -101,6 +145,9 @@ st.markdown(
     unsafe_allow_html=True,
 )
 st.caption("Portfolio demonstration · Dataset and financial impact estimates are synthetic and illustrative.")
+
+if not ensure_demo_data():
+    st.stop()
 
 try:
     kpis = load_kpis()
