@@ -9,6 +9,9 @@ from config import config as cfg
 from src.llm.ai_analyst import ask
 
 st.set_page_config(page_title="AI Analyst — SupplyIQ", page_icon="🤖", layout="wide")
+
+from app.ui import render_chrome, render_footer
+render_chrome("AI analyst")
 st.title("🤖 AI Supply Chain Analyst")
 
 mode = "LLM-backed" if (cfg.LLM_PROVIDER in ("anthropic", "openai", "gemini") and cfg.LLM_API_KEY) else "Local fallback (no API key configured)"
@@ -50,3 +53,5 @@ for r in reversed(st.session_state.chat_history):
     with st.chat_message("assistant"):
         st.markdown(r["answer"])
         st.caption(f"mode: {r['mode']} · matched intents: {', '.join(r['matched_intents'])}")
+
+render_footer()
