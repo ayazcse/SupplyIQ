@@ -3,7 +3,7 @@ services:
     name: supplyiq-api
     runtime: docker
     repo: https://github.com/ayazcse/SupplyIQ
-    branch: improve/industry-readiness
+    branch: main
     region: singapore
     plan: free
     dockerfilePath: ./Dockerfile
@@ -18,7 +18,7 @@ services:
     name: supplyiq-dashboard
     runtime: docker
     repo: https://github.com/ayazcse/SupplyIQ
-    branch: improve/industry-readiness
+    branch: main
     region: singapore
     plan: free
     dockerfilePath: ./Dockerfile
