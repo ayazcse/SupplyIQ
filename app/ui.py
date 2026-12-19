@@ -4,13 +4,12 @@ from __future__ import annotations
 import streamlit as st
 
 PAGES = [
-    ("Overview", "app/Home.py", ":material/dashboard:"),
-    ("Risk monitor", "app/pages/1_Risk_Monitoring.py", ":material/monitoring:"),
-    ("Suppliers", "app/pages/2_Supplier_Ranking.py", ":material/factory:"),
-    ("Inventory", "app/pages/3_Inventory_Risk.py", ":material/inventory_2:"),
-    ("Forecast", "app/pages/4_Forecast.py", ":material/query_stats:"),
-    ("AI analyst", "app/pages/5_AI_Analyst.py", ":material/psychology:"),
-    ("Actions", "app/pages/6_Recommendations.py", ":material/task_alt:"),
+        ("Risk monitor", "pages/1_Risk_Monitoring.py", ":material/monitoring:"),
+    ("Suppliers", "pages/2_Supplier_Ranking.py", ":material/factory:"),
+    ("Inventory", "pages/3_Inventory_Risk.py", ":material/inventory_2:"),
+    ("Forecast", "pages/4_Forecast.py", ":material/query_stats:"),
+    ("AI analyst", "pages/5_AI_Analyst.py", ":material/psychology:"),
+    ("Actions", "pages/6_Recommendations.py", ":material/task_alt:"),
 ]
 
 
