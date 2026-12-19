@@ -45,7 +45,7 @@ def render_chrome(active: str) -> None:
         .siq-status { white-space:nowrap; border:1px solid #2d5a57; background:#102e2d; padding:7px 11px; border-radius:30px; color:#84e1c6; font-size:.68rem; font-weight:750; letter-spacing:.09em; }
         .siq-footer { display:flex; justify-content:space-between; gap:16px; flex-wrap:wrap; border-top:1px solid #2a3b53; margin-top:38px; padding:18px 2px 0; color:#8296ae; font-size:.72rem; }
         .siq-kicker { color:#76b7ff; font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:.16em; }
-        .siq-hero-title { font-size:clamp(1.8rem,3.2vw,2.6rem); line-height:1.1; font-weight:850; letter-spacing:-.055em; color:#f4f8ff; margin:.35rem 0 .55rem; }
+        .siq-hero { position:relative; overflow:hidden; isolation:isolate; padding:clamp(1.5rem,4vw,3.4rem); margin:.65rem 0 1rem; min-height:255px; display:flex; flex-direction:column; justify-content:center; border:1px solid #345276; border-radius:22px; background-image:linear-gradient(90deg,rgba(5,13,25,.97) 0%,rgba(5,15,29,.84) 48%,rgba(5,16,30,.28) 100%),url('https://images.unsplash.com/photo-1586528116311-ad8dd3c8310d?auto=format&fit=crop&w=2000&q=85'); background-size:cover; background-position:center 48%; box-shadow:0 24px 65px rgba(0,0,0,.35),inset 0 1px rgba(255,255,255,.08); }\n        .siq-hero:after { content:''; position:absolute; z-index:-1; right:7%; top:12%; width:180px; height:180px; border:1px solid rgba(122,190,255,.35); border-radius:50%; box-shadow:0 0 0 24px rgba(85,154,255,.06),0 0 65px rgba(67,155,255,.18); }\n        .siq-hero-title { font-size:clamp(1.8rem,3.2vw,2.6rem); line-height:1.1; font-weight:850; letter-spacing:-.055em; color:#f4f8ff; margin:.35rem 0 .55rem; max-width:760px; }
         .siq-hero-copy { color:#a9bad0; font-size:.96rem; max-width:780px; line-height:1.65; }
         [data-testid="stPageLink"] { transition:transform .18s ease, filter .18s ease; }\n        [data-testid="stPageLink"]:hover { transform:translateY(-2px); filter:brightness(1.12); }\n        @media(max-width:700px) { .siq-brand { align-items:flex-start; flex-direction:column; } .block-container { padding-left:1rem; padding-right:1rem; } }
         </style>
@@ -64,8 +64,12 @@ def render_chrome(active: str) -> None:
         """,
         unsafe_allow_html=True,
     )
-    columns = st.columns(len(PAGES))
-    for col, (label, page, icon) in zip(columns, PAGES):
+    # Do not register a page link to the currently running entrypoint.
+    # Streamlit treats the entrypoint itself as a page and can raise
+    # StreamlitPageNotFoundError when it is linked from its own chrome.
+    visible_pages = [item for item in PAGES if item[0] != active]
+    columns = st.columns(len(visible_pages))
+    for col, (label, page, icon) in zip(columns, visible_pages):
         with col:
             st.page_link(page, label=label, icon=icon, width="stretch")
     st.markdown("---")
