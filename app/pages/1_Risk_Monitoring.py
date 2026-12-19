@@ -11,6 +11,9 @@ from config import config as cfg
 from src.ingestion.load_raw import get_connection
 
 st.set_page_config(page_title="Risk Monitoring — SupplyIQ", page_icon="🚨", layout="wide")
+
+from app.ui import render_chrome, render_footer
+render_chrome("Risk monitor")
 st.title("🚨 Risk Monitoring")
 
 tab1, tab2 = st.tabs(["Anomalies", "Risk Trend"])
@@ -45,3 +48,5 @@ with tab2:
     df["risk_rate_pct"] = 100 * df["risk_events"] / df["total_orders"]
     st.line_chart(df.set_index("ym")["risk_rate_pct"])
     st.dataframe(df, use_container_width=True, hide_index=True)
+
+render_footer()
