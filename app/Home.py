@@ -1,5 +1,5 @@
 """
-SupplyIQ — Streamlit Application (Home / Executive Dashboard)
+SupplyIQ — Executive overview.
 Run with: streamlit run app/Home.py
 """
 from __future__ import annotations
@@ -16,111 +16,192 @@ import streamlit as st
 from config import config as cfg
 from src.ingestion.load_raw import get_connection
 
-st.set_page_config(page_title="SupplyIQ", page_icon="📦", layout="wide")
+st.set_page_config(page_title="SupplyIQ — Network Overview", page_icon="📦", layout="wide")
 
 from app.ui import render_chrome, render_footer
-render_chrome("Overview")
+
+render_chrome("Network overview")
 
 
 @st.cache_data(ttl=300)
 def load_kpis():
     conn = get_connection()
-    total_orders = pd.read_sql("SELECT COUNT(*) c FROM fact_orders", conn).c[0]
-    otif = pd.read_sql("SELECT AVG(CASE WHEN is_late=0 THEN 1.0 ELSE 0.0 END) v FROM fact_orders", conn).v[0]
-    fill_rate = pd.read_sql(
-        "SELECT AVG(CASE WHEN LOWER(TRIM(order_status))='fulfilled' THEN 1.0 ELSE 0.0 END) v FROM fact_orders", conn).v[0]
-    stockout_rate = pd.read_sql(
-        "SELECT AVG(CASE WHEN LOWER(TRIM(order_status))='stockout' THEN 1.0 ELSE 0.0 END) v FROM fact_orders", conn).v[0]
-    revenue = pd.read_sql("SELECT SUM(revenue) v FROM fact_orders", conn).v[0]
-    avg_lead = pd.read_sql("SELECT AVG(avg_lead_time_days) v FROM fact_supplier_performance", conn).v[0]
-    monthly_risk = pd.read_sql("""
-        SELECT strftime('%Y-%m', order_date) ym,
-               100.0*SUM(CASE WHEN LOWER(TRIM(order_status))='stockout' OR is_late=1 THEN 1 ELSE 0 END)/COUNT(*) risk_pct
-        FROM fact_orders GROUP BY ym ORDER BY ym
-    """, conn)
-    regional = pd.read_sql("""
-        SELECT r.region_name, 100.0*SUM(CASE WHEN LOWER(TRIM(o.order_status))='stockout' THEN 1 ELSE 0 END)/COUNT(*) stockout_pct
-        FROM fact_orders o JOIN dim_region r ON r.region_id=o.region_id GROUP BY r.region_name
-    """, conn)
-    conn.close()
-    return dict(total_orders=total_orders, otif=otif, fill_rate=fill_rate, stockout_rate=stockout_rate,
-                revenue=revenue, avg_lead=avg_lead, monthly_risk=monthly_risk, regional=regional)
+    try:
+        total_orders = pd.read_sql("SELECT COUNT(*) c FROM fact_orders", conn).c.iloc[0]
+        otif = pd.read_sql(
+            "SELECT AVG(CASE WHEN is_late=0 THEN 1.0 ELSE 0.0 END) v FROM fact_orders", conn
+        ).v.iloc[0]
+        fill_rate = pd.read_sql(
+            "SELECT AVG(CASE WHEN LOWER(TRIM(order_status))='fulfilled' THEN 1.0 ELSE 0.0 END) v FROM fact_orders",
+            conn,
+        ).v.iloc[0]
+        stockout_rate = pd.read_sql(
+            "SELECT AVG(CASE WHEN LOWER(TRIM(order_status))='stockout' THEN 1.0 ELSE 0.0 END) v FROM fact_orders",
+            conn,
+        ).v.iloc[0]
+        revenue = pd.read_sql("SELECT SUM(revenue) v FROM fact_orders", conn).v.iloc[0]
+        avg_lead = pd.read_sql(
+            "SELECT AVG(avg_lead_time_days) v FROM fact_supplier_performance", conn
+        ).v.iloc[0]
+        monthly_risk = pd.read_sql(
+            """
+            SELECT strftime('%Y-%m', order_date) ym,
+                   100.0*SUM(CASE WHEN LOWER(TRIM(order_status))='stockout' OR is_late=1 THEN 1 ELSE 0 END)/COUNT(*) risk_pct
+            FROM fact_orders GROUP BY ym ORDER BY ym
+            """,
+            conn,
+        )
+        regional = pd.read_sql(
+            """
+            SELECT r.region_name,
+                   100.0*SUM(CASE WHEN LOWER(TRIM(o.order_status))='stockout' THEN 1 ELSE 0 END)/COUNT(*) stockout_pct
+            FROM fact_orders o
+            JOIN dim_region r ON r.region_id=o.region_id
+            GROUP BY r.region_name ORDER BY stockout_pct DESC
+            """,
+            conn,
+        )
+    finally:
+        conn.close()
+
+    return {
+        "total_orders": total_orders,
+        "otif": otif,
+        "fill_rate": fill_rate,
+        "stockout_rate": stockout_rate,
+        "revenue": revenue,
+        "avg_lead": avg_lead,
+        "monthly_risk": monthly_risk,
+        "regional": regional,
+    }
 
 
 def load_json(name):
     path = cfg.PROCESSED_DIR / name
-    return json.loads(path.read_text()) if path.exists() else []
+    if not path.exists():
+        return []
+    try:
+        return json.loads(path.read_text(encoding="utf-8"))
+    except (OSError, json.JSONDecodeError):
+        return []
+
+
+def safe_pct(value):
+    return "—" if pd.isna(value) else f"{float(value):.1%}"
+
+
+def safe_number(value, digits=0):
+    return "—" if pd.isna(value) else f"{float(value):,.{digits}f}"
 
 
 st.markdown(
     '<div class="siq-kicker">Executive command center</div>'
-    '<div class="siq-hero-title">Make supply risk visible.<br><span style="color:#79baff">Act before it becomes disruption.</span></div>'
-    '<div class="siq-hero-copy">A unified view of order performance, supplier exposure, inventory health and demand signals across the simulated network.</div>',
+    '<div class="siq-hero-title">See risk early.<br><span style="color:#b494ff">Make the next move with confidence.</span></div>'
+    '<div class="siq-hero-copy">A clear view of order performance, supplier exposure, inventory health and demand signals across the simulated supply network.</div>',
     unsafe_allow_html=True,
 )
-st.caption("Portfolio demonstration · all business data and impact estimates are synthetic.")
+st.caption("Portfolio demonstration · Dataset and financial impact estimates are synthetic and illustrative.")
 
 try:
     kpis = load_kpis()
-except Exception as e:
-    st.error(f"Could not load data: {e}. Run `python scripts/run_pipeline.py` first.")
+except Exception as exc:
+    st.error(f"Unable to load dashboard data: {exc}. Run scripts/run_pipeline.py first.")
     st.stop()
 
 impact_path = cfg.PROCESSED_DIR / "business_impact_summary.json"
-impact = json.loads(impact_path.read_text()) if impact_path.exists() else None
+try:
+    impact = json.loads(impact_path.read_text(encoding="utf-8")) if impact_path.exists() else None
+except (OSError, json.JSONDecodeError):
+    impact = None
 
-c1, c2, c3, c4, c5, c6 = st.columns(6)
-c1.metric("Total Orders", f"{kpis['total_orders']:,}")
-c2.metric("OTIF Rate", f"{kpis['otif']:.1%}")
-c3.metric("Fill Rate", f"{kpis['fill_rate']:.1%}")
-c4.metric("Stockout Rate", f"{kpis['stockout_rate']:.1%}")
-c5.metric("Avg Supplier Lead Time", f"{kpis['avg_lead']:.1f} days")
-c6.metric("Annual Revenue at Risk", f"₹{impact['total_estimated_annual_risk_exposure']/1e6:.1f}M" if impact else "N/A")
+risk_exposure = (
+    impact.get("total_estimated_annual_risk_exposure")
+    if isinstance(impact, dict)
+    else None
+)
+
+st.subheader("Network health")
+k1, k2, k3, k4 = st.columns(4)
+k1.metric("Total orders", safe_number(kpis["total_orders"]))
+k2.metric("On-time, in-full", safe_pct(kpis["otif"]), help="Share of orders delivered without a late flag.")
+k3.metric("Stockout rate", safe_pct(kpis["stockout_rate"]))
+k4.metric(
+    "Estimated annual risk exposure",
+    f"₹{float(risk_exposure) / 1_000_000:.1f}M" if risk_exposure is not None else "N/A",
+    help="Illustrative estimate derived from the synthetic dataset.",
+)
+
+m1, m2, m3 = st.columns(3)
+m1.metric("Fill rate", safe_pct(kpis["fill_rate"]))
+m2.metric("Average supplier lead time", f"{safe_number(kpis['avg_lead'], 1)} days")
+m3.metric("Simulated order revenue", f"₹{safe_number(kpis['revenue'] / 1_000_000, 1)}M")
 
 st.divider()
-col1, col2 = st.columns([2, 1])
+left, right = st.columns([1.7, 1], gap="large")
 
-with col1:
-    st.subheader("Risk Event Rate Over Time")
-    st.line_chart(kpis["monthly_risk"].set_index("ym")["risk_pct"])
-    st.caption("% of orders per month that were stockouts or late deliveries.")
-
-with col2:
-    st.subheader("Regional Stockout Rate")
-    st.bar_chart(kpis["regional"].set_index("region_name")["stockout_pct"])
-
-st.divider()
-col3, col4 = st.columns(2)
-
-with col3:
-    st.subheader("🚨 Top Critical Issues")
-    recs = load_json("recommendations.json")
-    critical = [r for r in recs if r["urgency"] == "Immediate"][:5]
-    if critical:
-        for r in critical:
-            with st.container(border=True):
-                st.markdown(f"**{r['type']}** — {r['issue']}")
-                st.caption(f"→ {r['recommended_action']}")
+with left:
+    st.subheader("Supply risk over time")
+    st.caption("Monthly share of orders affected by stockouts or late delivery.")
+    monthly = kpis["monthly_risk"].dropna()
+    if not monthly.empty:
+        st.area_chart(monthly.set_index("ym")["risk_pct"], color="#A78BFA")
     else:
-        st.info("No immediate-urgency issues in the current run.")
+        st.info("No monthly risk history is available in this pipeline run.")
 
-with col4:
-    st.subheader("🏭 Top Supplier Risks")
-    sup = load_json("unified_supplier_risk.json")
-    top_sup = sorted(sup, key=lambda r: -r["risk_score"])[:5]
-    df = pd.DataFrame(top_sup)[["supplier_name", "risk_score", "risk_band"]] if top_sup else pd.DataFrame()
-    st.dataframe(df, hide_index=True, use_container_width=True)
+with right:
+    st.subheader("Regional stockout rate")
+    st.caption("Regions ranked by stockout share.")
+    regional = kpis["regional"].dropna().set_index("region_name")
+    if not regional.empty:
+        st.bar_chart(regional["stockout_pct"], horizontal=True, color="#8B5CF6")
+    else:
+        st.info("No regional stockout data is available.")
 
 st.divider()
+st.subheader("Priority items")
+st.caption("Start with the highest-urgency recommendations and supplier exposures.")
+
+left, right = st.columns(2, gap="large")
+with left:
+    st.markdown("**Recommended actions**")
+    recommendations = load_json("recommendations.json")
+    immediate = [r for r in recommendations if r.get("urgency") == "Immediate"][:5]
+    if immediate:
+        for rec in immediate:
+            with st.container(border=True):
+                st.markdown(f"**{rec.get('type', 'Operational issue')}** · {rec.get('urgency', 'Review')}")
+                st.write(rec.get("issue", ""))
+                st.caption(f"Next action: {rec.get('recommended_action', 'Review the supporting evidence.')}")
+        st.page_link("app/pages/6_Recommendations.py", label="View all recommendations", icon=":material/arrow_forward:")
+    else:
+        st.success("No immediate-urgency recommendations in the current pipeline run.")
+
+with right:
+    st.markdown("**Highest supplier risk**")
+    supplier_risks = load_json("unified_supplier_risk.json")
+    top_suppliers = sorted(
+        supplier_risks,
+        key=lambda row: float(row.get("risk_score", 0) or 0),
+        reverse=True,
+    )[:5]
+    if top_suppliers:
+        supplier_df = pd.DataFrame(top_suppliers)
+        visible = [c for c in ["supplier_name", "risk_score", "risk_band"] if c in supplier_df.columns]
+        if visible:
+            st.dataframe(supplier_df[visible], hide_index=True, use_container_width=True)
+    else:
+        st.info("Supplier risk output is not available. Run the supplier risk stage.")
+
 if impact:
-    st.subheader("💰 Simulated Business Impact")
-    st.caption(impact["disclaimer"])
+    st.divider()
+    st.subheader("Estimated business impact")
+    st.caption(impact.get("disclaimer", "Illustrative estimates based on the synthetic simulation."))
     i1, i2, i3 = st.columns(3)
-    i1.metric("Stockout Lost Margin / yr", f"₹{impact['stockout_impact']['estimated_annual_lost_margin']/1e6:.1f}M")
-    i2.metric("Excess Inventory Holding Cost / yr", f"₹{impact['excess_inventory_cost']['estimated_annual_holding_cost_on_excess']/1e6:.1f}M")
-    i3.metric("Expedite Shipping Premium / yr", f"₹{impact['expedite_premium_cost']['estimated_annual_expedite_premium']/1e6:.1f}M")
-
-st.divider()
-st.caption("Use the sidebar to navigate: Risk Monitoring · Supplier Ranking · Inventory Risk · Forecast · AI Analyst · Recommendations")
+    stockout = impact.get("stockout_impact", {}).get("estimated_annual_lost_margin")
+    excess = impact.get("excess_inventory_cost", {}).get("estimated_annual_holding_cost_on_excess")
+    expedite = impact.get("expedite_premium_cost", {}).get("estimated_annual_expedite_premium")
+    i1.metric("Stockout lost margin / year", f"₹{float(stockout) / 1_000_000:.1f}M" if stockout is not None else "N/A")
+    i2.metric("Excess inventory holding / year", f"₹{float(excess) / 1_000_000:.1f}M" if excess is not None else "N/A")
+    i3.metric("Expedited shipping premium / year", f"₹{float(expedite) / 1_000_000:.1f}M" if expedite is not None else "N/A")
 
 render_footer()
