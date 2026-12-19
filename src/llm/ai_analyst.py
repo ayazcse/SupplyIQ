@@ -211,6 +211,22 @@ def llm_answer(context: dict) -> str:
             )
             resp.raise_for_status()
             return resp.json()["choices"][0]["message"]["content"]
+        elif cfg.LLM_PROVIDER == "gemini":
+            resp = requests.post(
+                f"https://generativelanguage.googleapis.com/v1beta/models/{cfg.LLM_MODEL}:generateContent",
+                headers={"x-goog-api-key": cfg.LLM_API_KEY, "Content-Type": "application/json"},
+                json={
+                    "system_instruction": {"parts": [{"text": SYSTEM_PROMPT}]},
+                    "contents": [{"role": "user", "parts": [{"text": f"Context:\\n{payload_context}\\n\\nQuestion: {context['question']}"}]}],
+                    "generationConfig": {"maxOutputTokens": 700, "temperature": 0.2},
+                },
+                timeout=45,
+            )
+            resp.raise_for_status()
+            candidates = resp.json().get("candidates", [])
+            if not candidates:
+                raise ValueError("Gemini returned no answer candidate")
+            return candidates[0]["content"]["parts"][0]["text"]
     except Exception as e:
         log.warning(f"LLM call failed ({e}); falling back to local template mode.")
         return local_fallback_answer(context)
@@ -222,7 +238,7 @@ def llm_answer(context: dict) -> str:
 # -----------------------------------------------------------------------------
 def ask(question: str) -> dict:
     context = retrieve_context(question)
-    if cfg.LLM_PROVIDER in ("anthropic", "openai") and cfg.LLM_API_KEY:
+    if cfg.LLM_PROVIDER in ("anthropic", "openai", "gemini") and cfg.LLM_API_KEY:
         answer = llm_answer(context)
         mode = f"llm:{cfg.LLM_PROVIDER}"
     else:
