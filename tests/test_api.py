@@ -86,3 +86,26 @@ def test_anomalies_endpoint_rejects_unbounded_limit():
 def test_analyze_endpoint_rejects_blank_entity_id():
     resp = client.post("/analyze", json={"entity_type": "sku", "entity_id": "   "})
     assert resp.status_code == 422
+
+
+def test_cors_allows_local_streamlit_origin():
+    resp = client.options(
+        "/health",
+        headers={
+            "Origin": "http://localhost:8501",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert resp.status_code == 200
+    assert resp.headers.get("access-control-allow-origin") == "http://localhost:8501"
+
+
+def test_cors_rejects_untrusted_origin():
+    resp = client.options(
+        "/health",
+        headers={
+            "Origin": "https://untrusted.example",
+            "Access-Control-Request-Method": "GET",
+        },
+    )
+    assert "access-control-allow-origin" not in resp.headers
