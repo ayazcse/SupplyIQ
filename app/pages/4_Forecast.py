@@ -10,6 +10,9 @@ import streamlit as st
 from config import config as cfg
 
 st.set_page_config(page_title="Demand Forecast — SupplyIQ", page_icon="📈", layout="wide")
+
+from app.ui import render_chrome, render_footer
+render_chrome("Forecast")
 st.title("📈 Demand Intelligence")
 
 path = cfg.PROCESSED_DIR / "forecast_actual_vs_predicted.csv"
@@ -52,3 +55,5 @@ if fi_path.exists():
 
 with st.expander("Model Card"):
     st.json(card)
+
+render_footer()
