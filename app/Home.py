@@ -228,7 +228,7 @@ with left:
                 st.markdown(f"**{rec.get('type', 'Operational issue')}** · {rec.get('urgency', 'Review')}")
                 st.write(rec.get("issue", ""))
                 st.caption(f"Next action: {rec.get('recommended_action', 'Review the supporting evidence.')}")
-        st.page_link("app/pages/6_Recommendations.py", label="View all recommendations", icon=":material/arrow_forward:")
+        st.page_link("pages/6_Recommendations.py", label="View all recommendations", icon=":material/arrow_forward:")
     else:
         st.success("No immediate-urgency recommendations in the current pipeline run.")
 
