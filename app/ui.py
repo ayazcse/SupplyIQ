@@ -32,7 +32,9 @@ def render_chrome(active: str) -> None:
             background: #101015;
             border-right: 1px solid #27232f;
         }
-        [data-testid="stSidebarNav"] { padding-top: .35rem; }
+        
+        [data-testid="stSidebarNav"] { display: none; }
+[data-testid="stSidebarNav"] { padding-top: .35rem; }
         [data-testid="stSidebarNav"] a {
             border-radius: 10px;
             margin: 2px 7px;
