@@ -90,7 +90,16 @@ def load_json(name):
 
 def ensure_demo_data() -> bool:
     """Build ignored local artifacts on first cloud launch; never overwrite a ready dataset."""
-    if cfg.DB_PATH.is_file() and (cfg.PROCESSED_DIR / "recommendations.json").is_file():
+    required_outputs = [
+        cfg.DB_PATH,
+        cfg.PROCESSED_DIR / "recommendations.json",
+        cfg.PROCESSED_DIR / "unified_supplier_risk.json",
+        cfg.PROCESSED_DIR / "unified_sku_risk.json",
+        cfg.PROCESSED_DIR / "forecast_actual_vs_predicted.csv",
+        cfg.PROCESSED_DIR / "anomalies_detected.csv",
+        cfg.PROCESSED_DIR / "supplier_risk_latest.json",
+    ]
+    if all(path.is_file() for path in required_outputs):
         return True
     if os.getenv("AUTO_RUN_PIPELINE", "true").strip().lower() not in {"1", "true", "yes"}:
         st.error("Dashboard data is missing. Enable AUTO_RUN_PIPELINE or run scripts/run_pipeline.py.")
@@ -127,7 +136,7 @@ def ensure_demo_data() -> bool:
         details = (result.stderr or result.stdout or "No pipeline output captured.")[-6000:]
         st.code(details)
         return False
-    return cfg.DB_PATH.is_file() and (cfg.PROCESSED_DIR / "recommendations.json").is_file()
+    return all(path.is_file() for path in required_outputs)
 
 
 def safe_pct(value):
