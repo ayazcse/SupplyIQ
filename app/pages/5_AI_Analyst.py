@@ -11,7 +11,7 @@ from src.llm.ai_analyst import ask
 st.set_page_config(page_title="AI Analyst — SupplyIQ", page_icon="🤖", layout="wide")
 st.title("🤖 AI Supply Chain Analyst")
 
-mode = "LLM-backed" if (cfg.LLM_PROVIDER in ("anthropic", "openai") and cfg.LLM_API_KEY) else "Local fallback (no API key configured)"
+mode = "LLM-backed" if (cfg.LLM_PROVIDER in ("anthropic", "openai", "gemini") and cfg.LLM_API_KEY) else "Local fallback (no API key configured)"
 st.caption(f"Grounded on live analytics output · Mode: **{mode}**")
 
 if mode.startswith("Local"):
