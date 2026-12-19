@@ -4,13 +4,13 @@ from __future__ import annotations
 import streamlit as st
 
 PAGES = [
-    ("Overview", "app/Home.py", ":material/dashboard:"),
-    ("Risk monitor", "app/pages/1_Risk_Monitoring.py", ":material/monitoring:"),
-    ("Suppliers", "app/pages/2_Supplier_Ranking.py", ":material/factory:"),
-    ("Inventory", "app/pages/3_Inventory_Risk.py", ":material/inventory_2:"),
-    ("Forecast", "app/pages/4_Forecast.py", ":material/query_stats:"),
-    ("AI analyst", "app/pages/5_AI_Analyst.py", ":material/psychology:"),
-    ("Actions", "app/pages/6_Recommendations.py", ":material/task_alt:"),
+    ("Overview", "Home.py", ":material/dashboard:"),
+    ("Risk monitor", "pages/1_Risk_Monitoring.py", ":material/monitoring:"),
+    ("Suppliers", "pages/2_Supplier_Ranking.py", ":material/factory:"),
+    ("Inventory", "pages/3_Inventory_Risk.py", ":material/inventory_2:"),
+    ("Forecast", "pages/4_Forecast.py", ":material/query_stats:"),
+    ("AI analyst", "pages/5_AI_Analyst.py", ":material/psychology:"),
+    ("Actions", "pages/6_Recommendations.py", ":material/task_alt:"),
 ]
 
 
@@ -19,13 +19,13 @@ def render_chrome(active: str) -> None:
     st.markdown(
         """
         <style>
-        :root { color-scheme: dark; }
-        .stApp { background: radial-gradient(ellipse at 15% 0%, #17253a 0%, #0b1220 42%, #080e18 100%); color: #e8eef7; }
+        :root { color-scheme: dark; scroll-behavior:smooth; }
+        .stApp { background: radial-gradient(ellipse at 12% 0%, rgba(36,89,142,.28) 0%, transparent 34%), radial-gradient(ellipse at 90% 12%, rgba(22,129,123,.16) 0%, transparent 28%), linear-gradient(135deg,#080e18 0%,#0b1422 52%,#09111c 100%); color: #e8eef7; }
         [data-testid="stHeader"] { background: rgba(8,14,24,.82); }
-        [data-testid="stSidebar"] { background: #0d1726; border-right: 1px solid #23334a; }
+        [data-testid="stSidebar"] { display:none; }
         [data-testid="stSidebarNav"] { display: none; }
-        .block-container { max-width: 1480px; padding-top: 1.45rem; padding-bottom: 2.6rem; }
-        h1, h2, h3 { letter-spacing: -.035em; color: #f2f6fc; }
+        .block-container { max-width: 1760px; width: calc(100% - 3rem); padding-top: 1.2rem; padding-bottom: 3rem; }
+        @keyframes siq-enter { from {opacity:0; transform:translateY(10px)} to {opacity:1; transform:translateY(0)} }\n        .block-container { animation:siq-enter .55s ease-out both; }\n        h1, h2, h3 { letter-spacing: -.035em; color: #f2f6fc; }
         p, label, .stCaption { color: #aab9cb; }
         [data-testid="stMetric"] { background: linear-gradient(145deg,#15243a,#101b2c); border: 1px solid #2a3b53; padding: 16px 18px; border-radius: 14px; min-height: 118px; }
         [data-testid="stMetricLabel"] { color: #aab9cb; font-size: .78rem; }
@@ -38,7 +38,7 @@ def render_chrome(active: str) -> None:
         [data-testid="stPageLink"] a { border: 1px solid #2a3b53; border-radius: 10px; background: #111e30; padding: .55rem .65rem; color: #c7d6e8; }
         [data-testid="stPageLink"] a:hover { border-color: #64a5ff; color: #fff; }
         [data-testid="stTabs"] button { font-weight: 650; }
-        .siq-brand { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:17px 20px; margin-bottom:12px; border:1px solid #2a3d57; border-radius:16px; background:linear-gradient(110deg,#14253b 0%,#101b2c 62%,#132b3d 100%); box-shadow:0 12px 32px rgba(0,0,0,.18); }
+        .siq-brand { display:flex; justify-content:space-between; align-items:center; gap:16px; padding:17px 20px; margin-bottom:12px; border:1px solid #2a3d57; border-radius:16px; background:linear-gradient(110deg,#14253b 0%,#101b2c 62%,#132b3d 100%); box-shadow:0 18px 50px rgba(0,0,0,.22), inset 0 1px 0 rgba(255,255,255,.04); backdrop-filter:blur(14px); }
         .siq-brand-name { font-size:1.24rem; font-weight:850; letter-spacing:-.05em; color:#f7faff; }
         .siq-brand-name span { color:#73b4ff; }
         .siq-brand-sub { font-size:.72rem; color:#9eb1c8; margin-top:3px; letter-spacing:.04em; }
@@ -47,7 +47,7 @@ def render_chrome(active: str) -> None:
         .siq-kicker { color:#76b7ff; font-size:.7rem; font-weight:800; text-transform:uppercase; letter-spacing:.16em; }
         .siq-hero-title { font-size:clamp(1.8rem,3.2vw,2.6rem); line-height:1.1; font-weight:850; letter-spacing:-.055em; color:#f4f8ff; margin:.35rem 0 .55rem; }
         .siq-hero-copy { color:#a9bad0; font-size:.96rem; max-width:780px; line-height:1.65; }
-        @media(max-width:700px) { .siq-brand { align-items:flex-start; flex-direction:column; } .block-container { padding-left:1rem; padding-right:1rem; } }
+        [data-testid="stPageLink"] { transition:transform .18s ease, filter .18s ease; }\n        [data-testid="stPageLink"]:hover { transform:translateY(-2px); filter:brightness(1.12); }\n        @media(max-width:700px) { .siq-brand { align-items:flex-start; flex-direction:column; } .block-container { padding-left:1rem; padding-right:1rem; } }
         </style>
         """,
         unsafe_allow_html=True,
