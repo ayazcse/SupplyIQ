@@ -1,0 +1,2 @@
+# Linux runtime dependency used by LightGBM / XGBoost native libraries
+libgomp1
