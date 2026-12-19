@@ -10,6 +10,9 @@ import streamlit as st
 from config import config as cfg
 
 st.set_page_config(page_title="Recommendations — SupplyIQ", page_icon="✅", layout="wide")
+
+from app.ui import render_chrome, render_footer
+render_chrome("Actions")
 st.title("✅ AI Recommendations")
 
 path = cfg.PROCESSED_DIR / "recommendations.json"
@@ -39,3 +42,5 @@ for r in filtered:
         with st.expander("Evidence"):
             for e in r["evidence"]:
                 st.markdown(f"- {e}")
+
+render_footer()

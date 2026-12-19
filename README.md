@@ -57,7 +57,7 @@ See [`docs/architecture.md`](docs/architecture.md) for the full diagram and desi
 | API | FastAPI |
 | App | Streamlit |
 | BI | Power BI (star schema + DAX) |
-| Testing | pytest (34 tests) |
+| Testing | pytest + GitHub Actions CI |
 | Containerization | Docker + docker-compose |
 
 ## Dataset
@@ -161,7 +161,7 @@ SupplyIQ/
 │   └── utils/                # Logging etc.
 ├── app/                     # Streamlit application
 ├── dashboard/powerbi_exports/
-├── tests/                   # pytest suite (34 tests)
+├── tests/                   # automated pytest regression suite
 ├── scripts/                 # Orchestrator + PowerShell setup scripts
 └── docs/                    # Architecture, data dictionary, ML methodology, etc.
 ```
@@ -214,7 +214,7 @@ Runs the pipeline once, then starts the API (`:8000`) and Streamlit app (`:8501`
 ```powershell
 pytest tests/ -v
 ```
-34 tests covering data generation integrity, data-quality scoring, cleaning rules, risk-scoring boundaries, recommendation logic, and all API endpoints. **All 34 pass** on the reference run (see `scripts/run_pipeline.py` output).
+The automated suite covers data-generation integrity, data-quality scoring, cleaning rules, risk-scoring boundaries, recommendation logic, API behavior, request validation, and CORS allowlisting. GitHub Actions rebuilds the pipeline and runs the current test suite on pull requests.
 
 ## Screenshots
 

@@ -1,0 +1,29 @@
+services:
+  - type: web
+    name: supplyiq-api
+    runtime: docker
+    repo: https://github.com/ayazcse/SupplyIQ
+    branch: improve/industry-readiness
+    region: singapore
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: sh scripts/start_api.sh
+    healthCheckPath: /health
+    autoDeployTrigger: commit
+    previews:
+      generation: off
+
+  - type: web
+    name: supplyiq-dashboard
+    runtime: docker
+    repo: https://github.com/ayazcse/SupplyIQ
+    branch: improve/industry-readiness
+    region: singapore
+    plan: free
+    dockerfilePath: ./Dockerfile
+    dockerContext: .
+    dockerCommand: sh scripts/start_dashboard.sh
+    autoDeployTrigger: commit
+    previews:
+      generation: off

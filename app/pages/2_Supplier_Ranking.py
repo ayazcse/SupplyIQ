@@ -10,6 +10,9 @@ import streamlit as st
 from config import config as cfg
 
 st.set_page_config(page_title="Supplier Ranking — SupplyIQ", page_icon="🏭", layout="wide")
+
+from app.ui import render_chrome, render_footer
+render_chrome("Suppliers")
 st.title("🏭 Supplier Intelligence")
 
 path = cfg.PROCESSED_DIR / "supplier_risk_latest.json"
@@ -52,3 +55,5 @@ with c2:
         st.dataframe(drv_df, hide_index=True, use_container_width=True)
     else:
         st.info("No significant risk drivers for this supplier.")
+
+render_footer()

@@ -1,0 +1,57 @@
+name: SupplyIQ CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: supplyiq-ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  pipeline-and-tests:
+    name: Full pipeline and automated tests
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements.txt
+
+      - name: Install dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+
+      - name: Create environment file
+        run: cp .env.example .env
+
+      - name: Rebuild synthetic data and analytics
+        run: python scripts/run_pipeline.py --skip-tests
+
+      - name: Run automated tests
+        run: pytest tests/ -v --junitxml=test-results.xml
+
+      - name: Upload test and pipeline artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: supplyiq-ci-artifacts
+          path: |
+            test-results.xml
+            data/processed/
+            dashboard/powerbi_exports/
+          if-no-files-found: warn
+          retention-days: 14

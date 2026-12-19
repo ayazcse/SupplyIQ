@@ -10,6 +10,9 @@ import streamlit as st
 from config import config as cfg
 
 st.set_page_config(page_title="Inventory Risk — SupplyIQ", page_icon="📦", layout="wide")
+
+from app.ui import render_chrome, render_footer
+render_chrome("Inventory")
 st.title("📦 Inventory Intelligence")
 
 path = cfg.PROCESSED_DIR / "unified_sku_risk.json"
@@ -65,3 +68,5 @@ excess = pd.read_sql("""
 """, conn)
 conn.close()
 st.dataframe(excess, use_container_width=True, hide_index=True)
+
+render_footer()

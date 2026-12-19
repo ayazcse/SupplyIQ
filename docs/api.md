@@ -14,7 +14,7 @@ server during development (not just written and assumed to work).
 ## GET /health
 Returns pipeline readiness.
 ```json
-{"status": "ok", "database_present": true, "analytics_artifacts_present": true}
+{"status": "ok", "database_connected": true, "analytics_artifacts_present": true}
 ```
 
 ## GET /kpis
@@ -75,12 +75,17 @@ Returns the prioritized action list from the recommendation engine.
 // Response: the matching entity's full risk record (404 if not found, 400 if entity_type is invalid)
 ```
 
+## Browser access and request limits
+
+CORS is restricted by default to the local Streamlit origins (`localhost:8501` and `127.0.0.1:8501`). Set `CORS_ORIGINS` in `.env` to a comma-separated list of trusted frontend origins when deploying. The API does not implement user authentication; keep it on a trusted network or put it behind an authenticated gateway before exposing it publicly. `/ask` accepts 1–2,000 non-blank characters, `/anomalies` limits results to 1–500 rows, and numeric ID filters must be positive.
+
 ## Error handling
 
 - `503` — an endpoint's required artifact hasn't been generated yet (run
   `scripts/run_pipeline.py` first).
 - `404` — `/analyze` couldn't find the requested entity.
 - `400` — `/analyze` received an invalid `entity_type`.
+- `422` — request validation failed (blank/oversized question, blank entity ID, or out-of-range query limit).
 
 ## Testing
 

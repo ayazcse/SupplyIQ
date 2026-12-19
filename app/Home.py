@@ -18,6 +18,9 @@ from src.ingestion.load_raw import get_connection
 
 st.set_page_config(page_title="SupplyIQ", page_icon="📦", layout="wide")
 
+from app.ui import render_chrome, render_footer
+render_chrome("Overview")
+
 
 @st.cache_data(ttl=300)
 def load_kpis():
@@ -49,8 +52,13 @@ def load_json(name):
     return json.loads(path.read_text()) if path.exists() else []
 
 
-st.title("📦 SupplyIQ — Executive Command Center")
-st.caption("AI-Powered Supply Chain Risk & Decision Intelligence Platform · simulated data")
+st.markdown(
+    '<div class="siq-kicker">Executive command center</div>'
+    '<div class="siq-hero-title">Make supply risk visible.<br><span style="color:#79baff">Act before it becomes disruption.</span></div>'
+    '<div class="siq-hero-copy">A unified view of order performance, supplier exposure, inventory health and demand signals across the simulated network.</div>',
+    unsafe_allow_html=True,
+)
+st.caption("Portfolio demonstration · all business data and impact estimates are synthetic.")
 
 try:
     kpis = load_kpis()
@@ -114,3 +122,5 @@ if impact:
 
 st.divider()
 st.caption("Use the sidebar to navigate: Risk Monitoring · Supplier Ranking · Inventory Risk · Forecast · AI Analyst · Recommendations")
+
+render_footer()

@@ -94,6 +94,6 @@ EXPEDITE_COST_PREMIUM = 2.4              # expedited shipping costs ~2.4x standa
 AVG_GROSS_MARGIN = 0.28
 
 # LLM configuration (see src/llm) — works with or without an API key
-LLM_PROVIDER = os.getenv("LLM_PROVIDER", "none")   # "anthropic" | "openai" | "none"
-LLM_MODEL = os.getenv("LLM_MODEL", "claude-sonnet-4-5")
+LLM_PROVIDER = os.getenv("LLM_PROVIDER", "none")   # "anthropic" | "openai" | "gemini" | "none"
+LLM_MODEL = os.getenv("LLM_MODEL", "gemini-2.5-flash")
 LLM_API_KEY = os.getenv("LLM_API_KEY", "")
