@@ -38,6 +38,9 @@ jobs:
       - name: Create environment file
         run: cp .env.example .env
 
+      - name: Compile dashboard Python files
+        run: python -m compileall -q app
+
       - name: Rebuild synthetic data and analytics
         run: python scripts/run_pipeline.py --skip-tests
 
